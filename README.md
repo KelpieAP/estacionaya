@@ -2,6 +2,8 @@
 
 Paga tu boleto de estacionamiento desde el celular con **CoDi®** vía **pey** a **$0.00 de comisión**, obtén tu QR de salida y levanta la pluma al instante sin hacer fila en cajeros.
 
+*Demo en vivo: https://estacionaya.onrender.com · Video (máx. 3 min): https://youtu.be/YMzpDczH3Gg*
+
 > **Por qué nace:** Los cajeros automáticos de plazas y pensiones suelen trabarse, rechazar billetes grandes o generar filas largas a la salida. EstacionaYa digitaliza el cobro por tiempo de estancia directo al banco del operador con CoDi® y habilita el pase de salida en segundos.
 
 ---
