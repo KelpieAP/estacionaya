@@ -622,13 +622,22 @@ export default function App() {
             </div>
           )}
         </div>
+                  {/* Quick-start 3-step bar */}
+        <div className=" flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-black/10 bg-white/90 px-4 py-2.5 text-xs font-medium text-neutral-700 shadow-2xs">
+          <span className="font-bold text-neutral-900">Cómo probar en 3 pasos:</span>
+          <span className="rounded-full bg-neutral-100 px-3 py-1">1. Elige un boleto activo</span>
+          <span className="text-neutral-400">→</span>
+          <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-800">2. Paga con CoDi® ($0.01 Demo)</span>
+          <span className="text-neutral-400">→</span>
+          <span className="rounded-full bg-neutral-100 px-3 py-1">3. Libera pase QR y pluma</span>
+        </div>
 
         {loading || !lot ? (
           <div className="flex h-80 items-center justify-center">
             <Loader2 className="h-7 w-7 animate-spin text-zinc-500" />
           </div>
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="grid items-start gap-6 lg:grid-cols-12">
             {/* LEFT 5 COLS: DIGITAL KIOSK FOR DRIVER */}
             <section className="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-lg lg:col-span-5">
               <div className="flex items-center justify-between bg-[#18181B] px-5 py-4 text-white">
