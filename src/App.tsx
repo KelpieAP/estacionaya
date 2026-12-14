@@ -22,6 +22,7 @@ import { ProjectStorySection } from './components/ProjectStorySection';
 import { LiveEngineShowcase } from './components/LiveEngineShowcase';
 import { CompactMenu } from './components/CompactMenu';
 import { RevealSection } from './components/RevealSection';
+import { ReceiptModal } from './components/ReceiptModal';
 
 interface LotSummary {
   id: string;
@@ -72,6 +73,7 @@ export default function App() {
   const [addingVehicle, setAddingVehicle] = useState(false);
 
   const [legalModal, setLegalModal] = useState<'privacy' | 'howto' | 'code' | null>(null);
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const showToast = (type: 'ok' | 'err', text: string) => {
@@ -538,7 +540,7 @@ export default function App() {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => window.print()}
+                                onClick={() => setShowReceiptModal(true)}
                                 className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-green-300 bg-white py-2.5 text-xs font-bold text-green-900"
                               >
                                 <Printer className="h-3.5 w-3.5" /> Comprobante
@@ -770,6 +772,29 @@ export default function App() {
 
       {legalModal && (
         <LegalModal mode={legalModal} githubRepoUrl={config?.githubRepoUrl} onClose={() => setLegalModal(null)} />
+      )}
+
+      {showReceiptModal && lot && activeTicket && (
+        <ReceiptModal
+          onClose={() => setShowReceiptModal(false)}
+          accentColor="#111315"
+          badgeText="BOLETO PAGADO CODI® · $0.00 COMISIÓN"
+          title={`Comprobante · ${lot.name}`}
+          subtitle={lot.city}
+          folio={`${activeTicket.folio} · Salida ${activeTicket.exitCode || 'ACTIVA'}`}
+          rows={[
+            { label: 'Placas', value: activeTicket.plate, bold: true },
+            { label: 'Vehículo', value: activeTicket.vehicleLabel },
+            { label: 'Ubicación', value: activeTicket.levelLabel },
+            { label: 'Estancia', value: formatElapsed(activeTicket.entryMinutesAgo) },
+            { label: 'Tolerancia de salida', value: `${lot.graceMinutes} minutos` },
+            { label: 'Comisión bancaria', value: '$0.00 MXN' },
+          ]}
+          totalLabel="Total pagado con CoDi®"
+          totalValue={`$${(activeTicket.chargedAmountMxn ?? activeTicket.feeMxn).toFixed(2)} MXN`}
+          qrDataUrl={activeTicket.exitQrDataUrl}
+          qrCaption={`Pase de salida QR · ${activeTicket.exitCode || ''}`}
+        />
       )}
     </div>
   );
