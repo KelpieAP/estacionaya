@@ -411,7 +411,13 @@ export default function App() {
             <a href="#control-pluma" className="hidden hover:text-white sm:inline">Pluma Automática</a>
             <CompactMenu
               isDemoPesoMode={isDemoPesoMode}
-              onToggleDemoPeso={() => setIsDemoPesoMode((v) => !v)}
+              onToggleDemoPeso={() => {
+                setIsDemoPesoMode((v) => {
+                  const next = !v;
+                  showToast('ok', next ? 'Modo Jurado ($0.01 MXN) activado.' : 'Modo Monto Real activado.');
+                  return next;
+                });
+              }}
               peyMode={config?.peyMode}
               videoUrl="https://youtu.be/YMzpDczH3Gg"
               githubRepoUrl={config?.githubRepoUrl}
@@ -447,7 +453,7 @@ export default function App() {
           </div>
           {lot && (
             <div className="font-mono text-xs font-bold text-zinc-600">
-              Cobrado: <span className="text-green-700">${lot.totalCollectedMxn.toFixed(0)} MXN</span> · Ahorro: ${lot.savedCommissionMxn.toFixed(2)}
+              Cobrado: <span className="text-green-700">${lot.totalCollectedMxn.toFixed(2)} MXN</span> · Ahorro (4.06%): ${lot.savedCommissionMxn.toFixed(2)} MXN
             </div>
           )}
         </div>
@@ -646,7 +652,15 @@ export default function App() {
                           {activeTicket ? `Folio ${activeTicket.folio} · ${activeTicket.plate}` : 'Selecciona un boleto'}
                         </div>
                       </div>
-                      <QrCode className="h-9 w-9 text-[#F59E0B]" />
+                      {isPaidSelected && activeTicket?.exitQrDataUrl ? (
+                        <img
+                          src={activeTicket.exitQrDataUrl}
+                          alt="Pase QR de salida"
+                          className="h-14 w-14 rounded-lg bg-white p-1"
+                        />
+                      ) : (
+                        <QrCode className="h-9 w-9 text-[#F59E0B]" />
+                      )}
                     </div>
                   </div>
 
