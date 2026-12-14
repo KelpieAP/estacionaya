@@ -19,7 +19,6 @@ import type {
 } from '../shared/types';
 import { LegalModal } from './components/LegalModals';
 import { ProjectStorySection } from './components/ProjectStorySection';
-import { LiveEngineShowcase } from './components/LiveEngineShowcase';
 import { CompactMenu } from './components/CompactMenu';
 import { RevealSection } from './components/RevealSection';
 import { ReceiptModal } from './components/ReceiptModal';
@@ -285,7 +284,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[#111315] px-4 py-6 text-white">
         {toast && (
-          <div className="fixed top-4 right-4 z-50 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-xs font-semibold text-white shadow-xl">
+          <div className="fixed bottom-5 right-5 z-[80] pointer-events-auto rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-xs font-semibold text-white shadow-xl">
             {toast.text}
           </div>
         )}
@@ -390,7 +389,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F2F3F5] text-[#111315]">
       {toast && (
-        <div className="fixed top-4 right-4 z-50 max-w-sm rounded-xl border-2 border-[#111315] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
+        <div className="fixed bottom-5 right-5 z-[80] pointer-events-auto max-w-sm rounded-xl border-2 border-[#111315] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
           <div className="flex items-center gap-2">
             <span className={`h-2 w-2 rounded-full ${toast.type === 'ok' ? 'bg-green-600' : 'bg-red-600'}`} />
             <span>{toast.text}</span>
@@ -509,13 +508,13 @@ export default function App() {
                         <div className="rounded-xl border border-[#F59E0B] bg-amber-50 p-4">
                           <div className="font-mono text-[11px] font-bold text-amber-900">TARIFA EXACTA CODI®</div>
                           <div className="mt-1 font-mono text-2xl font-bold">
-                            ${(isPaidSelected
-                              ? activeTicket.chargedAmountMxn ?? activeTicket.feeMxn
-                              : isDemoPesoMode
-                                ? 0.01
-                                : activeTicket.feeMxn
-                            ).toFixed(2)}
+                            ${activeTicket.feeMxn.toFixed(2)}
                           </div>
+                          {(isPaidSelected ? activeTicket.chargedAmountMxn === 0.01 : isDemoPesoMode) && (
+                            <span className="mt-1 inline-block rounded-full bg-amber-200/80 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-950">
+                              Demo Jurado: $0.01 MXN
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -614,13 +613,13 @@ export default function App() {
                       </span>
                     </div>
 
-                    {/* Barrier Stage (overflow-hidden & generous height so arm never touches text) */}
-                    <div className="mt-5 flex h-44 items-end overflow-hidden rounded-xl border border-zinc-300 bg-zinc-50 p-6">
+                    {/* Barrier Stage (generous headroom so raised arm never clips) */}
+                    <div className="mt-5 flex h-52 items-end overflow-hidden rounded-xl border border-zinc-300 bg-zinc-50 px-6 pt-10 pb-6">
                       <div className="h-20 w-9 shrink-0 rounded-md border-2 border-[#111315] bg-[#F59E0B]" />
                       <div
-                        className={`mb-14 -ml-1.5 h-3.5 w-52 origin-left rounded-md border-2 border-[#111315] transition-transform duration-700 ease-out ${
+                        className={`mb-10 -ml-1.5 h-3.5 w-44 origin-left rounded-md border-2 border-[#111315] transition-transform duration-700 ease-out ${
                           gateOpen
-                            ? '-rotate-24 bg-[repeating-linear-gradient(45deg,#16A34A,#16A34A_16px,#FFFFFF_16px,#FFFFFF_32px)]'
+                            ? '-rotate-20 bg-[repeating-linear-gradient(45deg,#16A34A,#16A34A_16px,#FFFFFF_16px,#FFFFFF_32px)]'
                             : 'rotate-0 bg-[repeating-linear-gradient(45deg,#EF4444,#EF4444_16px,#FFFFFF_16px,#FFFFFF_32px)]'
                         }`}
                       />
@@ -662,21 +661,22 @@ export default function App() {
                         return (
                           <div
                             key={t.id}
-                            onClick={() => setSelectedTicketId(t.id)}
-                            className={`flex cursor-pointer flex-wrap items-center justify-between gap-2 px-5 py-3.5 ${
+                            className={`flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 ${
                               activeTicket?.id === t.id ? 'bg-amber-50/80' : 'hover:bg-zinc-50'
                             }`}
                           >
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono text-xs font-bold">{t.folio}</span>
-                                <span className="rounded bg-[#111315] px-2 py-0.5 font-mono text-[11px] font-bold text-[#F59E0B]">{t.plate}</span>
-                                <span className={`text-[11px] font-bold ${paid ? 'text-green-700' : 'text-zinc-500'}`}>
-                                  {paid ? 'Pagado ✓' : `$${t.feeMxn} MXN`}
-                                </span>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedTicketId(t.id)}
+                              className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+                            >
+                              <span className="font-mono text-xs font-bold">{t.folio}</span>
+                              <span className="rounded bg-[#111315] px-2 py-0.5 font-mono text-[11px] font-bold text-[#F59E0B]">{t.plate}</span>
+                              <span className={`text-[11px] font-bold ${paid ? 'text-green-700' : 'text-zinc-500'}`}>
+                                {paid ? `Pagado ✓ ($${t.feeMxn})` : `$${t.feeMxn} MXN`}
+                              </span>
+                            </button>
+                            <div className="flex items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => void handleValidateGate(t.id, t.folio)}
@@ -693,9 +693,10 @@ export default function App() {
                                   type="button"
                                   onClick={() => void handleTestIdempotency(t.id)}
                                   disabled={testingIdempId === t.id}
+                                  title="Prueba de idempotencia: reenvía el mismo webhook para verificar que no haya doble cobro"
                                   className="cursor-pointer rounded-lg border border-zinc-300 px-2 py-1 text-[10px] font-semibold"
                                 >
-                                  Idemp ({t.idempotencyBlocked})
+                                  Anti-duplicado ({t.idempotencyBlocked})
                                 </button>
                               )}
                             </div>
@@ -706,10 +707,6 @@ export default function App() {
                   </div>
                 </section>
               </div>
-            </RevealSection>
-
-            <RevealSection delayMs={60}>
-              <LiveEngineShowcase />
             </RevealSection>
 
             <RevealSection delayMs={120}>
@@ -790,8 +787,13 @@ export default function App() {
             { label: 'Tolerancia de salida', value: `${lot.graceMinutes} minutos` },
             { label: 'Comisión bancaria', value: '$0.00 MXN' },
           ]}
-          totalLabel="Total pagado con CoDi®"
-          totalValue={`$${(activeTicket.chargedAmountMxn ?? activeTicket.feeMxn).toFixed(2)} MXN`}
+          totalLabel="Tarifa liquidada con CoDi®"
+          totalValue={`$${activeTicket.feeMxn.toFixed(2)} MXN`}
+          demoNote={
+            activeTicket.chargedAmountMxn === 0.01
+              ? 'Modo Demo Jurado: cobro real enviado a Banxico CoDi® por $0.01 MXN'
+              : undefined
+          }
           qrDataUrl={activeTicket.exitQrDataUrl}
           qrCaption={`Pase de salida QR · ${activeTicket.exitCode || ''}`}
         />

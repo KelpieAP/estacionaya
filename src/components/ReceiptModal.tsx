@@ -1,4 +1,5 @@
 import { Printer, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 
 export interface ReceiptRow {
   label: string;
@@ -15,6 +16,7 @@ interface ReceiptModalProps {
   onClose: () => void;
   accentColor?: string;
   badgeText: string;
+  badgeTone?: 'emerald' | 'amber' | 'slate';
   title: string;
   subtitle?: string;
   folio?: string;
@@ -22,6 +24,7 @@ interface ReceiptModalProps {
   items?: ReceiptItem[];
   totalLabel?: string;
   totalValue: string;
+  demoNote?: string;
   qrDataUrl?: string;
   qrCaption?: string;
   note?: string;
@@ -61,103 +64,155 @@ export function printIsolatedHtml(docTitle: string, bodyHtml: string): void {
   <style>
     @page { margin: 12mm; }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111315; background: #ffffff; }
-    .sheet { max-width: 440px; margin: 0 auto; border: 2px solid #111315; border-radius: 16px; padding: 24px; }
-    .badge { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #111827;
+      background: #ffffff;
+    }
+    .sheet {
+      max-width: 440px;
+      margin: 0 auto;
+      border: 1px solid #d1d5db;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .badge-amber {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .badge-slate {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
     h1 { margin: 12px 0 4px; font-size: 20px; line-height: 1.2; }
-    .sub { margin: 0 0 14px; font-size: 12px; color: #52525b; }
-    .divider { border-top: 2px dashed #d4d4d8; margin: 14px 0; }
+    .sub { margin: 0 0 14px; font-size: 12px; color: #6b7280; }
+    .divider { border-top: 1px dashed #d1d5db; margin: 14px 0; }
     .row { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; padding: 4px 0; }
-    .row .lbl { color: #52525b; }
+    .row .lbl { color: #6b7280; }
     .row .val { font-weight: 600; text-align: right; }
-    .items-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #52525b; margin-bottom: 6px; }
-    .total-box { display: flex; justify-content: space-between; align-items: baseline; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
-    .total-lbl { font-size: 12px; font-weight: 700; }
-    .total-val { font-size: 22px; font-weight: 800; }
-    .qr-wrap { text-align: center; margin-top: 16px; }
-    .qr-wrap img { width: 150px; height: 150px; border: 1px solid #d4d4d8; border-radius: 12px; padding: 6px; }
-    .qr-cap { font-size: 11px; color: #3f3f46; margin-top: 6px; font-weight: 600; }
-    .foot { margin-top: 16px; text-align: center; font-size: 10px; color: #71717a; line-height: 1.5; }
+    .items-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #6b7280; margin-bottom: 6px; }
+    .total-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #f9fafb;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+    }
+    .total-lbl { font-size: 12px; font-weight: 700; color: #374151; }
+    .total-val { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .demo-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .qr { text-align: center; margin-top: 16px; }
+    .qr img { width: 150px; height: 150px; border: 1px solid #e5e7eb; border-radius: 12px; padding: 6px; }
+    .qr-cap { font-size: 11px; color: #4b5563; margin-top: 6px; }
+    .foot { margin-top: 16px; font-size: 10px; color: #9ca3af; text-align: center; }
   </style>
 </head>
-<body>${bodyHtml}</body>
+<body>
+  ${bodyHtml}
+</body>
 </html>`);
   doc.close();
 
-  const triggerPrint = () => {
+  const cleanup = () => {
+    setTimeout(() => {
+      if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    }, 500);
+  };
+
+  setTimeout(() => {
     try {
       iframe.contentWindow?.focus();
       iframe.contentWindow?.print();
     } finally {
-      window.setTimeout(() => {
-        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-      }, 1500);
+      cleanup();
     }
-  };
-
-  const imgs = Array.from(doc.images);
-  if (imgs.length === 0) {
-    window.setTimeout(triggerPrint, 80);
-    return;
-  }
-
-  let settled = 0;
-  const done = () => {
-    settled += 1;
-    if (settled >= imgs.length) window.setTimeout(triggerPrint, 80);
-  };
-  imgs.forEach((img) => {
-    if (img.complete) done();
-    else {
-      img.addEventListener('load', done, { once: true });
-      img.addEventListener('error', done, { once: true });
-    }
-  });
+  }, 120);
 }
 
 export function ReceiptModal({
   onClose,
-  accentColor = '#111315',
+  accentColor = '#059669',
   badgeText,
+  badgeTone = 'emerald',
   title,
   subtitle,
   folio,
   rows,
   items,
-  totalLabel = 'Total pagado con CoDi®',
+  totalLabel = 'Total pagado',
   totalValue,
+  demoNote,
   qrDataUrl,
   qrCaption,
   note,
 }: ReceiptModalProps) {
+  const badgeClasses =
+    badgeTone === 'amber'
+      ? 'border-amber-200 bg-amber-50 text-amber-900'
+      : badgeTone === 'slate'
+        ? 'border-slate-200 bg-slate-100 text-slate-700'
+        : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+
   const handlePrint = () => {
     const rowsHtml = rows
       .map(
         (r) =>
-          `<div class="row"><span class="lbl">${esc(r.label)}</span><span class="val" style="${
-            r.bold ? 'font-weight:800;' : ''
-          }">${esc(r.value)}</span></div>`
+          `<div class="row"><span class="lbl">${esc(r.label)}</span><span class="val">${esc(r.value)}</span></div>`
       )
       .join('');
 
     const itemsHtml =
       items && items.length > 0
-        ? `<div class="divider"></div><div class="items-title">Detalle</div>${items
-            .map(
-              (it) =>
-                `<div class="row"><span>${esc(it.label)}</span><span class="val">${esc(it.amount)}</span></div>`
-            )
-            .join('')}`
+        ? `<div class="divider"></div>
+           <div class="items-title">Detalle</div>
+           ${items
+             .map(
+               (it) =>
+                 `<div class="row"><span class="lbl">${esc(it.label)}</span><span class="val">${esc(it.amount)}</span></div>`
+             )
+             .join('')}`
         : '';
 
     const qrHtml = qrDataUrl
-      ? `<div class="qr-wrap"><img src="${qrDataUrl}" alt="QR" />${
+      ? `<div class="qr"><img src="${qrDataUrl}" alt="QR" />${
           qrCaption ? `<div class="qr-cap">${esc(qrCaption)}</div>` : ''
         }</div>`
       : '';
 
+    const printBadgeClass =
+      badgeTone === 'amber' ? 'badge badge-amber' : badgeTone === 'slate' ? 'badge badge-slate' : 'badge';
+
     const bodyHtml = `<div class="sheet">
-      <span class="badge">${esc(badgeText)}</span>
+      <span class="${printBadgeClass}">${esc(badgeText)}</span>
       <h1>${esc(title)}</h1>
       ${subtitle ? `<p class="sub">${esc(subtitle)}</p>` : ''}
       ${folio ? `<p class="sub" style="font-family:monospace;">Folio: ${esc(folio)}</p>` : ''}
@@ -168,41 +223,43 @@ export function ReceiptModal({
         <span class="total-lbl">${esc(totalLabel)}</span>
         <span class="total-val" style="color:${esc(accentColor)};">${esc(totalValue)}</span>
       </div>
+      ${demoNote ? `<div class="demo-note">${esc(demoNote)}</div>` : ''}
       ${qrHtml}
       ${note ? `<p class="foot">${esc(note)}</p>` : ''}
-      <p class="foot">Comprobante demostrativo · Hackatón México 2026 · Kelpie Alcalá<br/>Liquidación SPEI vía pey ($0.00 comisión)</p>
+      <p class="foot">Comprobante demostrativo · Hackatón México 2026 · Kelpie Alcalá<br/>Liquidación directa SPEI vía pey ($0.00 comisión)</p>
     </div>`;
 
     printIsolatedHtml(`${title} — Comprobante`, bodyHtml);
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-      <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border-2 border-[#111315] bg-white p-6 text-[#111315] shadow-2xl">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar"
-          className="absolute top-4 right-4 cursor-pointer rounded-full border border-zinc-200 bg-zinc-100 p-1.5 text-zinc-700 hover:bg-zinc-200"
-        >
-          <X className="h-4 w-4" />
-        </button>
+  const modal = (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+      <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-black/10 bg-white p-6 text-[#111827] shadow-2xl">
+        <div className="flex items-start justify-between gap-3">
+          <span className={`inline-block rounded-full border px-3 py-1 text-[10px] font-extrabold tracking-wider uppercase ${badgeClasses}`}>
+            {badgeText}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="shrink-0 cursor-pointer rounded-full border border-black/10 bg-black/5 p-1.5 text-slate-600 hover:bg-black/10"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
-        <span className="inline-block rounded-full border border-green-200 bg-green-50 px-3 py-1 text-[10px] font-extrabold tracking-wider text-green-800 uppercase">
-          {badgeText}
-        </span>
+        <h3 className="mt-3 text-xl font-extrabold">{title}</h3>
+        {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+        {folio && <p className="mt-1 font-mono text-[11px] text-slate-500">Folio: {folio}</p>}
 
-        <h3 className="mt-3 text-xl font-bold">{title}</h3>
-        {subtitle && <p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p>}
-        {folio && <p className="mt-1 font-mono text-[11px] text-zinc-500">Folio: {folio}</p>}
-
-        <div className="my-4 border-t-2 border-dashed border-zinc-300" />
+        <div className="my-4 border-t border-dashed border-slate-300" />
 
         <div className="space-y-2 text-xs">
           {rows.map((r, idx) => (
             <div key={idx} className="flex items-start justify-between gap-3">
-              <span className="text-zinc-500">{r.label}</span>
-              <span className={`text-right ${r.bold ? 'font-bold text-[#111315]' : 'font-medium text-zinc-800'}`}>
+              <span className="text-slate-500">{r.label}</span>
+              <span className={`text-right ${r.bold ? 'font-bold text-slate-900' : 'font-medium text-slate-800'}`}>
                 {r.value}
               </span>
             </div>
@@ -210,40 +267,46 @@ export function ReceiptModal({
         </div>
 
         {items && items.length > 0 && (
-          <div className="mt-4 border-t border-dashed border-zinc-300 pt-3">
-            <p className="mb-2 text-[11px] font-bold tracking-wider text-zinc-500 uppercase">Detalle</p>
+          <div className="mt-4 border-t border-dashed border-slate-300 pt-3">
+            <p className="mb-2 text-[11px] font-bold tracking-wider text-slate-500 uppercase">Detalle</p>
             <div className="space-y-1.5 text-xs">
               {items.map((it, idx) => (
                 <div key={idx} className="flex justify-between gap-2">
-                  <span className="text-zinc-700">{it.label}</span>
-                  <span className="font-mono font-semibold">{it.amount}</span>
+                  <span className="text-slate-700">{it.label}</span>
+                  <span className="font-mono font-semibold whitespace-nowrap">{it.amount}</span>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        <div className="mt-4 flex items-baseline justify-between rounded-xl border border-[#F59E0B] bg-amber-50 px-4 py-3">
-          <span className="text-xs font-bold text-amber-950">{totalLabel}</span>
-          <span className="font-mono text-2xl font-bold" style={{ color: accentColor }}>
+        <div className="mt-4 flex items-baseline justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <span className="text-xs font-bold text-slate-700">{totalLabel}</span>
+          <span className="text-2xl font-extrabold whitespace-nowrap" style={{ color: accentColor }}>
             {totalValue}
           </span>
         </div>
+
+        {demoNote && (
+          <p className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-center text-[11px] font-semibold text-amber-900">
+            {demoNote}
+          </p>
+        )}
 
         {qrDataUrl && (
           <div className="mt-4 text-center">
             <img
               src={qrDataUrl}
               alt="QR comprobante"
-              className="mx-auto h-36 w-36 rounded-xl border border-zinc-200 bg-white p-1.5"
+              className="mx-auto h-36 w-36 rounded-2xl border border-slate-200 bg-white p-1.5"
             />
-            {qrCaption && <p className="mt-1.5 text-[11px] font-semibold text-zinc-600">{qrCaption}</p>}
+            {qrCaption && <p className="mt-1.5 text-[11px] font-semibold text-slate-600">{qrCaption}</p>}
           </div>
         )}
 
-        {note && <p className="mt-3 text-center text-[11px] text-zinc-500">{note}</p>}
+        {note && <p className="mt-3 text-center text-[11px] text-slate-500">{note}</p>}
 
-        <p className="mt-3 text-center text-[10px] text-zinc-400">
+        <p className="mt-3 text-center text-[10px] text-slate-400">
           Comprobante demostrativo · Hackatón México 2026 · Kelpie Alcalá
         </p>
 
@@ -251,7 +314,8 @@ export function ReceiptModal({
           <button
             type="button"
             onClick={handlePrint}
-            className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#111315] py-3 text-xs font-bold text-[#F59E0B] hover:bg-zinc-800"
+            style={{ backgroundColor: accentColor }}
+            className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl py-3 text-xs font-bold text-white shadow-sm hover:opacity-90"
           >
             <Printer className="h-4 w-4" />
             Imprimir / Guardar PDF
@@ -259,7 +323,7 @@ export function ReceiptModal({
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl border border-zinc-300 bg-white px-5 py-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+            className="cursor-pointer rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             Cerrar
           </button>
@@ -267,4 +331,7 @@ export function ReceiptModal({
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') return modal;
+  return createPortal(modal, document.body);
 }

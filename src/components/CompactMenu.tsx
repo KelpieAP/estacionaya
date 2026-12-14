@@ -69,22 +69,25 @@ export function CompactMenu({
             onClick={onToggleDemoPeso}
             className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-zinc-100"
           >
-            <span>Modo Demo $0.01 MXN</span>
+            <span className="flex flex-col text-left leading-tight">
+              <span>Modo Jurado ($0.01 MXN)</span>
+              <span className="text-[10px] font-normal opacity-70">QR/Push real sin registro</span>
+            </span>
             <span
               className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                 isDemoPesoMode ? 'bg-amber-100 text-amber-900' : 'bg-zinc-100 text-zinc-600'
               }`}
             >
-              {isDemoPesoMode ? 'Activo' : 'Real'}
+              {isDemoPesoMode ? 'Activo' : 'Monto real'}
             </span>
           </button>
 
           {peyMode && (
             <div className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[11px] text-zinc-500">
-              <span>Entorno pey</span>
+              <span>Red CoDi® / pey</span>
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#111315]">
                 <span className={`h-1.5 w-1.5 rounded-full ${peyMode === 'production' ? 'bg-green-600' : 'bg-amber-500'}`} />
-                {peyMode === 'production' ? 'Producción' : 'Prueba local'}
+                {peyMode === 'production' ? 'Producción en vivo' : 'Sandbox'}
               </span>
             </div>
           )}

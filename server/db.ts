@@ -233,7 +233,7 @@ export function getLotDashboard(lotId: string): ParkingLotDashboard | null {
 
   const paidTickets = tickets.filter((t) => t.status === 'paid' || t.status === 'exited');
   const totalCollectedMxn = round2(paidTickets.reduce((acc, t) => acc + t.feeMxn, 0));
-  const savedCommissionMxn = round2(totalCollectedMxn * 0.036 + paidTickets.length * 4.5);
+  const savedCommissionMxn = round2(totalCollectedMxn * 0.0406);
 
   return {
     id: String(lotRow.id),
