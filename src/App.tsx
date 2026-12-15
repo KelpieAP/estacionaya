@@ -459,7 +459,11 @@ export default function App() {
           </div>
           {lot && (
             <div className="font-mono text-xs font-bold text-zinc-600">
-              Cobrado: <span className="text-green-700">${lot.totalCollectedMxn.toFixed(2)} MXN</span> · Ahorro (4.06%): ${lot.savedCommissionMxn.toFixed(2)} MXN
+              {(() => {
+                const paidCount = lot.tickets.filter((t) => t.status === 'paid' || t.status === 'exited').length;
+                return `Cobrado hoy (${paidCount} ${paidCount === 1 ? 'boleto' : 'boletos'}): `;
+              })()}
+              <span className="text-green-700">${lot.totalCollectedMxn.toFixed(2)} MXN</span> · Ahorro (4.06%): ${lot.savedCommissionMxn.toFixed(2)} MXN
             </div>
           )}
         </div>
@@ -535,7 +539,7 @@ export default function App() {
                           <div className="space-y-3 rounded-xl border border-green-300 bg-green-50 p-5 text-center">
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-green-600 px-3 py-1 text-xs font-bold text-white">
                               <CheckCircle2 className="h-3.5 w-3.5" />
-                              Pagado CoDi® · {lot.graceMinutes} min para salir
+                              Pagado CoDi® · {lot.graceMinutes} min para salir (si vence, calcula excedente)
                             </span>
                             {activeTicket.exitQrDataUrl && (
                               <img src={activeTicket.exitQrDataUrl} alt="Pase QR de salida" className="mx-auto h-36 w-36 rounded-xl border border-green-200 bg-white p-1.5" />
