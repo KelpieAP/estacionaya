@@ -81,6 +81,9 @@ export default function App() {
   };
 
   useEffect(() => {
+    if (window.location.pathname === '/caseta') {
+      window.history.replaceState({}, '', '/#control-pluma');
+    }
     fetch('/api/config')
       .then((r) => r.json())
       .then((c: SystemConfigStatus) => setConfig(c))
@@ -222,7 +225,10 @@ export default function App() {
   const handleTestIdempotency = async (ticketId: string) => {
     setTestingIdempId(ticketId);
     try {
-      await fetch(`/api/tickets/${ticketId}/test-idempotency`, { method: 'POST' });
+      const res = await fetch(`/api/tickets/${ticketId}/test-idempotency`, { method: 'POST' });
+      const data = (await res.json()) as { lot?: ParkingLotDashboard };
+      if (data.lot) setLot(data.lot);
+      showToast('ok', 'Webhook duplicado bloqueado por idempotencia.');
     } finally {
       setTestingIdempId(null);
     }
@@ -387,7 +393,7 @@ export default function App() {
   const gateOpen = gateResult?.allowed === true || Boolean(isPaidSelected);
 
   return (
-    <div className="min-h-screen bg-[#F2F3F5] text-[#111315]">
+    <div className="min-h-screen overflow-x-hidden bg-[#F2F3F5] text-[#111315]">
       {toast && (
         <div role="status" aria-live="polite" className="fixed bottom-5 right-5 z-[80] pointer-events-auto max-w-sm rounded-xl border-2 border-[#111315] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
           <div className="flex items-center gap-2">
@@ -419,7 +425,7 @@ export default function App() {
                 });
               }}
               peyMode={config?.peyMode}
-              videoUrl="https://youtu.be/YMzpDczH3Gg"
+              videoUrl="https://youtu.be/iOsk4yjehXQ"
               githubRepoUrl={config?.githubRepoUrl}
               onAddVehicle={() => setShowAddModal(true)}
               onReset={lot ? () => void handleReset() : undefined}
@@ -468,7 +474,7 @@ export default function App() {
             <RevealSection>
               <div className="grid items-start gap-8 lg:grid-cols-2">
                 {/* LEFT: NOTCHED PHYSICAL PARKING TICKET */}
-                <section id="boleto-cajero" className="relative rounded-2xl border-2 border-[#111315] bg-white p-7 shadow-lg">
+                <section id="boleto-cajero" className="relative overflow-hidden rounded-2xl border-2 border-[#111315] bg-white p-7 shadow-lg">
                   {activeTicket && (
                     <>
                       <div className="flex flex-wrap items-center justify-between gap-2">
