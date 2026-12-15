@@ -284,7 +284,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[#111315] px-4 py-6 text-white">
         {toast && (
-          <div className="fixed bottom-5 right-5 z-[80] pointer-events-auto rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-xs font-semibold text-white shadow-xl">
+          <div role="status" aria-live="polite" className="fixed bottom-5 right-5 z-[80] pointer-events-auto rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-xs font-semibold text-white shadow-xl">
             {toast.text}
           </div>
         )}
@@ -389,7 +389,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F2F3F5] text-[#111315]">
       {toast && (
-        <div className="fixed bottom-5 right-5 z-[80] pointer-events-auto max-w-sm rounded-xl border-2 border-[#111315] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
+        <div role="status" aria-live="polite" className="fixed bottom-5 right-5 z-[80] pointer-events-auto max-w-sm rounded-xl border-2 border-[#111315] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
           <div className="flex items-center gap-2">
             <span className={`h-2 w-2 rounded-full ${toast.type === 'ok' ? 'bg-green-600' : 'bg-red-600'}`} />
             <span>{toast.text}</span>
@@ -623,10 +623,11 @@ export default function App() {
                     <div className="mt-5 flex h-52 items-end overflow-hidden rounded-xl border border-zinc-300 bg-zinc-50 px-6 pt-10 pb-6">
                       <div className="h-20 w-9 shrink-0 rounded-md border-2 border-[#111315] bg-[#F59E0B]" />
                       <div
+                        style={{ transform: gateOpen ? 'rotate(-32deg)' : 'rotate(0deg)' }}
                         className={`mb-10 -ml-1.5 h-3.5 w-44 origin-left rounded-md border-2 border-[#111315] transition-transform duration-700 ease-out ${
                           gateOpen
-                            ? '-rotate-20 bg-[repeating-linear-gradient(45deg,#16A34A,#16A34A_16px,#FFFFFF_16px,#FFFFFF_32px)]'
-                            : 'rotate-0 bg-[repeating-linear-gradient(45deg,#EF4444,#EF4444_16px,#FFFFFF_16px,#FFFFFF_32px)]'
+                            ? 'bg-[repeating-linear-gradient(45deg,#16A34A,#16A34A_16px,#FFFFFF_16px,#FFFFFF_32px)]'
+                            : 'bg-[repeating-linear-gradient(45deg,#EF4444,#EF4444_16px,#FFFFFF_16px,#FFFFFF_32px)]'
                         }`}
                       />
                       <div className="ml-auto text-right">
