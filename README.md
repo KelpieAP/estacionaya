@@ -4,6 +4,28 @@ Paga tu boleto de estacionamiento desde el celular con **CoDi®** vía **pey** a
 
 - **Demo en vivo:** https://estacionaya.onrender.com
 - **Video Demo (YouTube):** https://youtu.be/YMzpDczH3Gg
+
+<!-- HACKATON-CRITERIA-START -->
+## Guía rápida para el Jurado (5 Criterios Oficiales · Hackatón México 2026)
+
+> Cada fila enlaza al segundo exacto del video demo (`0:50`) y al archivo de código en este repositorio:
+
+| Criterio Oficial (Peso) | Segundo en Video | Qué demuestra | Evidencia en Código |
+| :--- | :---: | :--- | :--- |
+| **1. Uso de CoDi® y API de `pey` (30%)** | [`0:08` Generación QR](https://youtu.be/YMzpDczH3Gg?t=8) · [`0:17` Escaneo real](https://youtu.be/YMzpDczH3Gg?t=17) | Generación de QR CoDi® real en producción + escaneo en app bancaria | [server/peyClient.ts](server/peyClient.ts) |
+| **2. Impacto y relevancia (25%)** | [`0:00` Problema](https://youtu.be/YMzpDczH3Gg?t=0) · [`0:24` Ahorro 4.06%](https://youtu.be/YMzpDczH3Gg?t=24) | Estacionamientos y plazas eliminan filas en cajeros físicos y ahorran 4.06% en comisiones | [README.md](README.md) |
+| **3. Experiencia y diseño (15%)** | [`0:08` Flujo UX](https://youtu.be/YMzpDczH3Gg?t=8) | Selección de boleto, QR CoDi® en 1 clic y apertura visual animada de la pluma de salida | [src/App.tsx](src/App.tsx) |
+| **4. Ejecución técnica (15%)** | [`0:24` Webhook e Idempotencia](https://youtu.be/YMzpDczH3Gg?t=24) | Webhook HMAC-SHA256, pase QR de salida con 15 min de tolerancia e idempotencia en SQLite | [server/index.ts](server/index.ts) · [server/db.ts](server/db.ts) |
+| **5. Originalidad (15%)** | [`0:00` Propuesta](https://youtu.be/YMzpDczH3Gg?t=0) · [`0:35` Ventajas](https://youtu.be/YMzpDczH3Gg?t=35) | Sustituye cajeros físicos de efectivo por cobro CoDi® directo con apertura automática de pluma | [src/App.tsx](src/App.tsx) |
+
+## Ventajas clave frente a otras propuestas
+
+- **Demo web en 1 clic (sin descargas ni APKs):** funciona directo en cualquier navegador móvil o de escritorio sin instalar apps.
+- **Código 100% abierto y auditable:** frontend + backend completos en GitHub con validación de tipos y build en producción.
+- **Uso multi-endpoint real de `pey`:** `POST /codi/qr` + `POST /codi/pn` (Push) + Standard Webhooks HMAC-SHA256.
+- **Cobros reales a `$0.01 MXN`:** modo jurado activo en producción para validar con cualquier app bancaria de México.
+<!-- HACKATON-CRITERIA-END -->
+
 > **Por qué nace:** Los cajeros automáticos de plazas y pensiones suelen trabarse, rechazar billetes grandes o generar filas largas a la salida. EstacionaYa digitaliza el cobro por tiempo de estancia directo al banco del operador con CoDi® y habilita el pase de salida en segundos.
 
 ---
