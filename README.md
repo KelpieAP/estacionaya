@@ -5,7 +5,7 @@
 Paga tu boleto de estacionamiento desde el celular con **CoDi®** vía **pey** a **$0.00 de comisión**, obtén tu QR de salida y levanta la pluma al instante sin hacer fila en cajeros.
 
 - **Demo en vivo:** https://estacionaya.onrender.com
-- **Video Demo (YouTube):** https://youtu.be/YMzpDczH3Gg
+- **Video Demo (YouTube):** https://youtu.be/iOsk4yjehXQ
 
 <!-- HACKATON-CRITERIA-START -->
 ## Guía rápida para el Jurado (5 Criterios Oficiales · Hackatón México 2026)
@@ -14,11 +14,11 @@ Paga tu boleto de estacionamiento desde el celular con **CoDi®** vía **pey** a
 
 | Criterio Oficial (Peso) | Segundo en Video | Qué demuestra | Evidencia en Código |
 | :--- | :---: | :--- | :--- |
-| **1. Uso de CoDi® y API de `pey` (30%)** | [`0:08` Generación QR](https://youtu.be/YMzpDczH3Gg?t=8) · [`0:17` Escaneo real](https://youtu.be/YMzpDczH3Gg?t=17) | Generación de QR CoDi® real en producción + escaneo en app bancaria | [server/peyClient.ts](server/peyClient.ts) |
-| **2. Impacto y relevancia (25%)** | [`0:00` Problema](https://youtu.be/YMzpDczH3Gg?t=0) · [`0:24` Ahorro 4.06%](https://youtu.be/YMzpDczH3Gg?t=24) | Estacionamientos y plazas eliminan filas en cajeros físicos y ahorran 4.06% en comisiones | [README.md](README.md) |
-| **3. Experiencia y diseño (15%)** | [`0:08` Flujo UX](https://youtu.be/YMzpDczH3Gg?t=8) | Selección de boleto, QR CoDi® en 1 clic y apertura visual animada de la pluma de salida | [src/App.tsx](src/App.tsx) |
-| **4. Ejecución técnica (15%)** | [`0:24` Webhook e Idempotencia](https://youtu.be/YMzpDczH3Gg?t=24) | Webhook HMAC-SHA256, pase QR de salida con 15 min de tolerancia e idempotencia en SQLite | [server/index.ts](server/index.ts) · [server/db.ts](server/db.ts) |
-| **5. Originalidad (15%)** | [`0:00` Propuesta](https://youtu.be/YMzpDczH3Gg?t=0) · [`0:35` Ventajas](https://youtu.be/YMzpDczH3Gg?t=35) | Sustituye cajeros físicos de efectivo por cobro CoDi® directo con apertura automática de pluma | [src/App.tsx](src/App.tsx) |
+| **1. Uso de CoDi® y API de `pey` (30%)** | [`0:08` Generación QR](https://youtu.be/iOsk4yjehXQ?t=8) · [`0:17` Escaneo real](https://youtu.be/iOsk4yjehXQ?t=17) | Generación de QR CoDi® real en producción + escaneo en app bancaria | [server/peyClient.ts](server/peyClient.ts) |
+| **2. Impacto y relevancia (25%)** | [`0:00` Problema](https://youtu.be/iOsk4yjehXQ?t=0) · [`0:24` Ahorro 4.06%](https://youtu.be/iOsk4yjehXQ?t=24) | Estacionamientos y plazas eliminan filas en cajeros físicos y ahorran 4.06% en comisiones | [README.md](README.md) |
+| **3. Experiencia y diseño (15%)** | [`0:08` Flujo UX](https://youtu.be/iOsk4yjehXQ?t=8) | Selección de boleto, QR CoDi® en 1 clic y apertura visual animada de la pluma de salida | [src/App.tsx](src/App.tsx) |
+| **4. Ejecución técnica (15%)** | [`0:24` Webhook e Idempotencia](https://youtu.be/iOsk4yjehXQ?t=24) | Webhook HMAC-SHA256, pase QR de salida con 15 min de tolerancia e idempotencia en SQLite | [server/index.ts](server/index.ts) · [server/db.ts](server/db.ts) |
+| **5. Originalidad (15%)** | [`0:00` Propuesta](https://youtu.be/iOsk4yjehXQ?t=0) · [`0:35` Ventajas](https://youtu.be/iOsk4yjehXQ?t=35) | Sustituye cajeros físicos de efectivo por cobro CoDi® directo con apertura automática de pluma | [src/App.tsx](src/App.tsx) |
 
 ## Ventajas clave frente a otras propuestas
 
