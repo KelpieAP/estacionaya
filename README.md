@@ -1,5 +1,7 @@
 # EstacionaYa
 
+[![CI](https://github.com/KelpieAP/estacionaya/actions/workflows/ci.yml/badge.svg)](https://github.com/KelpieAP/estacionaya/actions/workflows/ci.yml)
+
 Paga tu boleto de estacionamiento desde el celular con **CoDi®** vía **pey** a **$0.00 de comisión**, obtén tu QR de salida y levanta la pluma al instante sin hacer fila en cajeros.
 
 - **Demo en vivo:** https://estacionaya.onrender.com
